@@ -28,8 +28,8 @@
         <!--Email template -->
         <record id="email_template_invoice_vendor" model="mail.template">
             <field name="name">Invoicing: Vendor Invoice email</field>
-            <field name="email_from">{{(object.user_id.email_formatted}}</field>
-            <field name="subject">{{object.company_id.name}} Invoice (Ref {{object.number or 'n/a'}})</field>
+            <field name="email_from">comunicados@grupodigitec.co.cr</field>
+            <field name="subject">{{ object.company_id.name }} Documento (Ref {{ object.name or 'n/a' }})</field>
             <field name="partner_to">{{object.partner_id.id}}</field>
             <field name="model_id" ref="account.model_account_move" />
             <field name="auto_delete" eval="True" />
@@ -37,62 +37,43 @@
             <field name="body_html" type="html">
                 <div>
                     <p>
-                        Dear <t t-out="object.partner_id.name or ''">Brandon Freeman</t>
-                        % set access_action = object.with_context(force_website=True).get_access_action()
-                        % set is_online = access_action and access_action['type'] == 'ir.actions.act_url'
-                        % set access_url = object.get_mail_url()
-
-                        <t t-if="object.partner_id.parent_id">
-                            (<i><t t-out="object.partner_id.parent_id.name or ''">Your Company</t></i>)
-                        </t>
-                        ,
+                        Estimado <t t-out="object.partner_id.name or ''"/>
+                        <t t-if="object.partner_id.parent_id">(<i><t t-out="object.partner_id.parent_id.name"/></i>)</t>,
                     </p>
                     <p>
-                        <t t-out="object.company_id.name or ''">My company</t> has accepted in "Ministerio de Hacienda" your
-                        <t t-if="object.number">
-                            invoice <strong><t t-out="object.number or ''">234512345</t></strong>
-                        </t>
-                        <t t-else="">
-                            invoice
-                        </t>
-                        <t t-if="object.origin">
-                            (with reference: <t t-out="object.origin or ''">PO02314</t>)
-                        </t>
-                        amounting in <strong><t t-out="format_amount(object.amount_total, object.currency_id) or ''">2,345.00</t></strong>
-                        from <t t-out="object.company_id.name or ''">My company</t>.
+                        El Ministerio de Hacienda ha aceptado el documento
+                        <strong><t t-out="object.name or ''"/></strong>
+                        <t t-if="object.invoice_origin">(con referencia: <t t-out="object.invoice_origin"/>)</t>
+                        por un monto de <strong><t t-out="format_amount(object.amount_total, object.currency_id)"/></strong>
+                        de <t t-out="object.company_id.name"/>.
                     </p>
-
-                    <br />
-                    <strong>Electronic number: </strong> <t t-out="object.number_electronic or ''">3289078423197</t>
-                    <br />
-                    <strong>Confirmation date: </strong> <t t-out="object.date_issuance or ''">12/12/2020</t>
-                    <br />
-                    <strong>Confirmation Message: </strong> <t t-out="object.state_invoice_partner or ''">Aceptado</t>
-                    <br />
-                    <strong>"Hacienda" status: </strong> <t t-out="object.state_tributacion or ''">Procesando</t>
-
-                    <br /><br />
-                    <strong>Issuing company </strong>
-                    <br />
-                    <strong>Name: </strong><t t-out="object.partner_id.name or ''">Morgan Freeman</t>
-                    <br />
-                    <strong>Id: </strong><t t-out="object.partner_id.vat or ''">3-101-xxxxx</t>
-
-                    <br /><br />
-                    <strong>Receiving company </strong>
-                    <br />
-                    <strong>Name: </strong><t t-out="object.company_id.name or ''">My company</t>
-                    <br />
-                    <strong>Id: </strong>{<t t-out="object.company_id.vat or ''">3-101-xxxx</t>
-                    <br /><br />
-                    Attached you'll find the XMLs with the message sent to "Hacienda" and its response for your backup
-                    <br /><br />
-                    <p>Thank you,</p>
-                    <p style="color:#888888">
-                        <t t-if="bject.user_id and object.user_id.signature">
-                            <t t-out="object.user_id.signature  or ''">MiFirma</t>
-                        </t>
-                    </p>
+                    <br/>
+                    <strong>Número Electrónico: </strong><t t-out="object.number_electronic or ''"/>
+                    <br/>
+                    <strong>Fecha de Confirmación: </strong><t t-out="object.date_issuance or ''"/>
+                    <br/>
+                    <strong>Mensaje de Confirmación: </strong><t t-out="dict(object._fields['state_invoice_partner']._description_selection(object.env)).get(object.state_invoice_partner, '')"/>
+                    <br/>
+                    <strong>Estado ante Hacienda: </strong><t t-out="dict(object._fields['state_tributacion']._description_selection(object.env)).get(object.state_tributacion, '')"/>
+                    <br/><br/>
+                    <strong>Emisor</strong>
+                    <br/>
+                    <strong>Nombre: </strong><t t-out="object.partner_id.name or ''"/>
+                    <br/>
+                    <strong>Identificación: </strong><t t-out="object.partner_id.vat or ''"/>
+                    <br/><br/>
+                    <strong>Receptor</strong>
+                    <br/>
+                    <strong>Nombre: </strong><t t-out="object.company_id.name or ''"/>
+                    <br/>
+                    <strong>Identificación: </strong><t t-out="object.company_id.vat or ''"/>
+                    <br/><br/>
+                    Adjunto encontrará los XML con el mensaje enviado a Hacienda y la respuesta para su respaldo.
+                    <br/><br/>
+                    <p>Gracias,</p>
+                    <div style="color:#888888">
+                        <t t-if="object.invoice_user_id.signature"><t t-out="object.invoice_user_id.signature"/></t>
+                    </div>
                 </div>
             </field>
         </record>
